@@ -91,6 +91,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val fontFamily by settings.fontFamily.collectAsStateWithLifecycle()
     val fontSize by settings.fontSize.collectAsStateWithLifecycle()
     val itemScale by settings.itemScale.collectAsStateWithLifecycle()
+    val gridThumbnails by settings.gridThumbnails.collectAsStateWithLifecycle()
+    val blockScreenshots by settings.blockScreenshots.collectAsStateWithLifecycle()
     val lockBlob by settings.lockBlob.collectAsStateWithLifecycle()
     val vaultTimeout by settings.vaultLockTimeout.collectAsStateWithLifecycle()
     val advancedProtection by protection.enabled.collectAsStateWithLifecycle()
@@ -264,6 +266,18 @@ fun SettingsScreen(onBack: () -> Unit) {
                         increaseLabel = "Larger items",
                     )
                 }
+
+                item {
+                    ListItem(
+                        headlineContent = { Text("Large grid thumbnails") },
+                        supportingContent = {
+                            Text("Grid view shows big square previews of photos and videos, with the name underneath. Item size controls how big.")
+                        },
+                        trailingContent = {
+                            Switch(checked = gridThumbnails, onCheckedChange = settings::setGridThumbnails)
+                        },
+                    )
+                }
             }
 
             item {
@@ -276,6 +290,18 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             if (securityOpen) {
+                item {
+                    ListItem(
+                        headlineContent = { Text("Block screenshots") },
+                        supportingContent = {
+                            Text("Prevent screenshots and screen recording, and hide the app in recents")
+                        },
+                        trailingContent = {
+                            Switch(checked = blockScreenshots, onCheckedChange = settings::setBlockScreenshots)
+                        },
+                    )
+                }
+
                 item {
                     ListItem(
                         headlineContent = { Text("App lock") },

@@ -51,6 +51,14 @@ class AppSettings(context: Context) {
     private val _itemScale = MutableStateFlow(prefs.getFloat(KEY_ITEM_SCALE, 1f))
     val itemScale: StateFlow<Float> = _itemScale.asStateFlow()
 
+    /** When true, the grid shows large square thumbnails with the name underneath. */
+    private val _gridThumbnails = MutableStateFlow(prefs.getBoolean(KEY_GRID_THUMBNAILS, false))
+    val gridThumbnails: StateFlow<Boolean> = _gridThumbnails.asStateFlow()
+
+    /** FLAG_SECURE on every window of the app: no screenshots, no screen recording, blank recents. */
+    private val _blockScreenshots = MutableStateFlow(prefs.getBoolean(KEY_BLOCK_SCREENSHOTS, false))
+    val blockScreenshots: StateFlow<Boolean> = _blockScreenshots.asStateFlow()
+
     val lockEnabled: Boolean get() = _lockBlob.value != null
 
     fun setThemeMode(value: String) {
@@ -79,6 +87,16 @@ class AppSettings(context: Context) {
         prefs.edit { putFloat(KEY_ITEM_SCALE, clamped) }
     }
 
+    fun setGridThumbnails(value: Boolean) {
+        _gridThumbnails.value = value
+        prefs.edit { putBoolean(KEY_GRID_THUMBNAILS, value) }
+    }
+
+    fun setBlockScreenshots(value: Boolean) {
+        _blockScreenshots.value = value
+        prefs.edit { putBoolean(KEY_BLOCK_SCREENSHOTS, value) }
+    }
+
     fun armLock(blob: String) {
         _lockBlob.value = blob
         prefs.edit { putString(KEY_LOCK_BLOB, blob) }
@@ -105,7 +123,7 @@ class AppSettings(context: Context) {
         const val DEFAULT_VAULT_LOCK_TIMEOUT = 60_000L
 
         const val ITEM_SCALE_MIN = 0.7f
-        const val ITEM_SCALE_MAX = 1.4f
+        const val ITEM_SCALE_MAX = 3.0f
         const val ITEM_SCALE_STEP = 0.1f
 
         private const val KEY_THEME = "theme_mode"
@@ -114,6 +132,8 @@ class AppSettings(context: Context) {
         private const val KEY_LOCK_BLOB = "lock_blob"
         private const val KEY_VAULT_LOCK_TIMEOUT = "vault_lock_timeout"
         private const val KEY_ITEM_SCALE = "item_scale"
+        private const val KEY_GRID_THUMBNAILS = "grid_thumbnails"
+        private const val KEY_BLOCK_SCREENSHOTS = "block_screenshots"
 
         @Volatile private var instance: AppSettings? = null
 

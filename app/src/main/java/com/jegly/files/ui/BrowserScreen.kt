@@ -117,6 +117,7 @@ fun BrowserScreen(
     val vaultPrompt by vm.vaultPrompt.collectAsStateWithLifecycle()
     val settings = remember { AppSettings.get(context) }
     val itemScale by settings.itemScale.collectAsStateWithLifecycle()
+    val gridThumbnails by settings.gridThumbnails.collectAsStateWithLifecycle()
 
     var searchOpen by remember { mutableStateOf(false) }
     var showSort by remember { mutableStateOf(false) }
@@ -748,13 +749,19 @@ fun BrowserScreen(
                 // a smaller scale fits more columns on the same screen, which is what asking for
                 // a smaller grid means.
                 else -> LazyVerticalGrid(
-                    columns = GridCells.Adaptive(164.dp * itemScale),
+                    columns = GridCells.Adaptive((if (gridThumbnails) 110.dp else 164.dp) * itemScale),
                     contentPadding = PaddingValues(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     gridItems(visible, key = FileEntry::path) { entry ->
-                        FileGridCell(
+                        if (gridThumbnails) FileThumbTile(
+                            entry = entry,
+                            selected = entry.path in state.selection,
+                            thumbnails = !state.inSyntheticTree,
+                            onClick = { onEntryClick(entry) },
+                            onLongClick = { onEntryLongClick(entry) },
+                        ) else FileGridCell(
                             entry = entry,
                             selected = entry.path in state.selection,
                             thumbnails = !state.inSyntheticTree,

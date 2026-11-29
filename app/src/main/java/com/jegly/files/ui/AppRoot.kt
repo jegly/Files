@@ -10,7 +10,10 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import android.view.WindowManager
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -18,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jegly.files.data.AppSettings
 import com.jegly.files.model.FileEntry
 import com.jegly.files.model.PickRequest
 import com.jegly.files.vm.BrowserViewModel
@@ -45,6 +49,7 @@ fun AppRoot(
     /** Destination-mode only: the user confirmed the folder they're currently browsing. */
     onDestinationChosen: (java.io.File) -> Unit = {},
 ) {
+    ScreenshotGuard()
     PermissionGate {
         LockGate {
             NotificationPermission()
@@ -120,5 +125,21 @@ private fun NotificationPermission() {
         val granted = context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         if (!granted) launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
+/**
+ * Applies FLAG_SECURE to the hosting activity's window while the "Block screenshots" setting is
+ * on. Lives in [AppRoot] so MainActivity, PickActivity and DestinationActivity all follow it,
+ * and so the lock screen and permission gate are covered too.
+ */
+@Composable
+private fun ScreenshotGuard() {
+    val activity = LocalActivity.current ?: return
+    val settings = remember { AppSettings.get(activity) }
+    val block by settings.blockScreenshots.collectAsStateWithLifecycle()
+    DisposableEffect(block) {
+        if (block) activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (block) activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
 }
